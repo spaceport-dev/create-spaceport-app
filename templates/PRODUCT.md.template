@@ -1,0 +1,62 @@
+# {{project_name}} -- Product Specification
+
+> This document defines what {{project_name}} should do. It is the source of truth for features, data models, and design decisions. Iterate on this document as the project evolves.
+
+## Vision
+
+{{project_description}}
+
+*Who is this for? What problem does it solve? What does success look like?*
+
+## Data Model
+
+*Describe the document types your app needs and how they relate to each other. Each document type maps to a CouchDB document with a `type` field and custom properties.*
+
+| Document Type | Database | Key Fields | Description |
+|---|---|---|---|
+| *example* | *{{database_name}}* | *title, status, createdAt* | *Example document type* |
+
+## Features
+
+*Organize features by priority or development phase. Check off features as they're implemented.*
+
+### Phase 1 -- Core
+- [ ] *Feature description*
+
+### Phase 2 -- Enhancement
+- [ ] *Feature description*
+
+### Phase 3 -- Polish
+- [ ] *Feature description*
+
+## Routes & Pages
+
+*Define the URL structure and what each route does.*
+
+| Route | Method | Auth | Description |
+|---|---|---|---|
+| `/` | GET | Public | *Home page / redirect* |
+
+## UI/UX
+
+*Design direction, layout concepts, key interactions. Reference specific templates in `launchpad/parts/` as they're built.*
+
+## Auth & Roles
+
+*Who can access what? Define roles and their permissions.*
+
+| Role | Access | Description |
+|---|---|---|
+| *Public* | *Unauthenticated routes* | *Marketing pages, login/register* |
+
+## Integrations
+
+*External services, APIs, third-party libraries. Note any credentials or configuration needed.*
+
+## Design Decisions
+
+*Record architectural choices and the reasoning behind them. This helps future development stay consistent.*
+
+| Decision | Rationale | Date |
+|---|---|---|
+| *Example: Separate user DB from app DB* | *Keeps user auth isolated from app data* | *YYYY-MM-DD* |

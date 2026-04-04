@@ -1,0 +1,52 @@
+# {{project_name}}
+
+{{project_description}}
+
+## Tech Stack
+
+- **Framework:** [Spaceport](https://spaceport.dev) (Groovy/Java)
+- **Database:** CouchDB
+- **Templating:** Launchpad (`.ghtml` server-side templates)
+- **Client:** [hud-core.js](https://github.com/spaceport-dev/hud-core.js) (reactive bindings, WebSocket)
+
+## Getting Started
+
+### Prerequisites
+
+- Java 11+
+- CouchDB running at `{{couchdb_address}}`
+- `spaceport.jar`
+
+### Run the Server
+
+```bash
+java -jar spaceport.jar --start config.spaceport
+```
+
+The server starts at `http://127.0.0.1:{{server_port}}` with hot-reloading enabled.
+
+### Run Migrations
+
+```bash
+java -jar spaceport.jar --migrate config.spaceport
+```
+
+## Project Structure
+
+```
+modules/         Server-side Groovy source modules
+launchpad/parts/ .ghtml templates (server-rendered pages)
+launchpad/elements/ Server Elements (reusable UI components)
+migrations/      CouchDB migration scripts
+assets/          Static files (CSS, JS, images)
+documentation/   Spaceport framework reference docs
+```
+
+## Development
+
+This project includes AI-assisted development tooling via Claude Code subagents in `.claude/agents/`. See `CLAUDE.md` for details on the available agents and development workflow.
+
+Key agents:
+- **Spaceport Consultant** -- validates code against framework documentation
+- **CouchDB Probe** -- inspects live database state
+- **Spaceport Dev Probe** -- monitors dev server logs and tests routes

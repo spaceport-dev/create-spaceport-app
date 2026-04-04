@@ -1,0 +1,105 @@
+# {{project_name}} -- Spaceport Application
+
+## What This Is
+
+This is a **Spaceport** application. Spaceport is a full-stack Groovy/Java web framework with built-in CouchDB persistence, server-side reactive templating, and WebSocket communication.
+
+You are working in **Groovy** (runs on the JVM). If you don't know Spaceport's API, **consult the Spaceport Consultant agent before guessing**.
+
+## Project
+
+**{{project_name}}** -- {{project_description}}
+
+Scaffold: {{scaffold_level}}
+
+See `PRODUCT.md` for the full product specification -- that is the source of truth for what this project should do.
+
+## Project Structure
+
+```
+{{project_name}}/
+├── CLAUDE.md                  # THIS FILE -- AI development guide
+├── README.md                  # Human-readable project overview
+├── PRODUCT.md                 # Product specification (iterate on this)
+├── config.spaceport           # Server config (port {{server_port}}, CouchDB at {{couchdb_address}})
+├── documentation/             # Spaceport framework docs (READ-ONLY reference)
+├── .claude/agents/            # AI subagents configured for this project
+├── modules/                   # Server-side Groovy source modules
+├── launchpad/
+│   ├── parts/                 # .ghtml templates
+│   └── elements/              # Server Elements (reusable components)
+├── migrations/                # CouchDB migration scripts
+└── assets/                    # Static files (CSS, JS, images)
+```
+
+## Config Summary
+
+```yaml
+Server:  127.0.0.1:{{server_port}}
+CouchDB: {{couchdb_address}} ({{couchdb_username}}/{{couchdb_password}})
+Database: {{database_name}}
+Debug: true (hot-reload enabled)
+```
+
+## Agents
+
+Six subagents are configured in `.claude/agents/`. Dispatch them as needed:
+
+| Agent | When to Use |
+|---|---|
+| **Spaceport Consultant** | REQUIRED before any meaningful code change or plan. Validates against framework docs. Has final say. |
+| **Routing** | Creating routes, `@Alert` handlers, middleware, auth plugs |
+| **Launchpad** | Templates (`.ghtml`), server elements, server actions, reactive bindings |
+| **Data Modeling** | Document classes, CouchDB views, migrations, Cargo |
+| **CouchDB Probe** | Verify database state after data operations -- inspect docs, views, counts |
+| **Spaceport Dev Probe** | Check dev server logs via screen, test routes, debug runtime issues |
+
+### Rules
+
+1. **Consult the Spaceport Consultant before any meaningful code change or implementation plan.** It reads `documentation/` and validates your approach.
+2. **Use the CouchDB Probe to verify database operations** after writing data-layer code.
+3. **Reference `documentation/` for framework APIs -- never guess.** Spaceport has specific conventions that are easy to get wrong.
+4. **Read PRODUCT.md** before implementing features -- it defines what the project should do.
+
+## Quick Reference
+
+### Alerts (Routing)
+
+```groovy
+@Alert('on /path hit')              // any method
+@Alert('on /path POST')             // specific method
+@Alert('~on /regex/(.*) hit')       // regex, captures in r.matches[]
+@Alert('on page hit')               // middleware (every request)
+@Alert('on initialized')            // startup + hot-reload
+```
+
+Handler methods MUST be `static`. Parameter: `HttpResult r` for HTTP, `Result r` for lifecycle.
+
+### Launchpad (Templates)
+
+```groovy
+static Launchpad launchpad = new Launchpad()
+launchpad.assemble(['page.ghtml']).launch(r, 'wrapper.ghtml')
+```
+
+Template syntax: `<% groovy %>`, `${ expression }`, `_{ server action }`, `${{ reactive }}`
+
+Vessel must contain `<payload/>` and include `hud-core.js`.
+
+### Documents (CouchDB)
+
+```groovy
+def doc = Document.get('id', '{{database_name}}')
+def newDoc = Document.getNew('{{database_name}}')
+doc.fields.name = 'value'
+doc.save()
+```
+
+### Common Pitfalls
+
+- Forgetting `static` on alert handlers
+- Wrong alert format (`on /path` instead of `on /path hit`)
+- Missing `<payload/>` in vessel
+- Missing `hud-core.js` -- server actions won't work
+- Forgetting `.save()` on documents
+- Using `${ _{ }}` outside of `.ghtml` templates
