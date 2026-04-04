@@ -150,4 +150,3 @@ Read each template file in `templates/`, replace all `{{placeholder}}` values wi
    - Remind me that `PRODUCT.md` is ready to flesh out with my project's details
 
 6. Suggest: "You can start by describing what you want to build in more detail -- the Spaceport Consultant agent will help plan the implementation."
-```
