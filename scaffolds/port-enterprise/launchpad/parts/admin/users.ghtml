@@ -1,0 +1,29 @@
+<%@ page import="spaceport.computer.memory.physical.View" %>
+<section class="admin">
+    <h1>User Management</h1>
+    <nav class="admin-nav">
+        <a href="/admin/overview.html">Overview</a>
+        <a href="/admin/users.html">Users</a>
+    </nav>
+    <div class="admin-content">
+        <% def users = View.getWithDocuments('_all_docs', null, '{{database_name}}-users')?.documents ?: [] %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (def user in users) { %>
+                    <tr>
+                        <td>${ user.fields.username }</td>
+                        <td>${ user.fields.email }</td>
+                        <td>${ user.fields.role }</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>

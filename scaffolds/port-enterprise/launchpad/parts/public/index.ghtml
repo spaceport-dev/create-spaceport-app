@@ -1,0 +1,8 @@
+<section class="hero">
+    <h1>{{project_name}}</h1>
+    <p>{{project_description}}</p>
+    <div class="hero-actions">
+        <a href="/auth/register.html" class="btn">Get Started</a>
+        <a href="/features">Learn More</a>
+    </div>
+</section>

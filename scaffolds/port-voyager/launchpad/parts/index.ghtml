@@ -1,0 +1,4 @@
+<section class="hero">
+    <h1>Welcome to {{project_name}}</h1>
+    <p>{{project_description}}</p>
+</section>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{project_name}}</title>
+    <script defer src="https://cdn.jsdelivr.net/gh/spaceport-dev/hud-core.js@latest/hud-core.js"></script>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="brand">{{project_name}}</a>
+            <div class="nav-links">
+                <a href="/features">Features</a>
+                <% if (client?.document) { %>
+                    <a href="/app">Dashboard</a>
+                    <a href="/logout">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login.html">Login</a>
+                    <a href="/auth/register.html" class="btn btn-sm">Get Started</a>
+                <% } %>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <payload/>
+    </main>
+    <footer>
+        <p>&copy; {{project_name}}</p>
+    </footer>
+</body>
+</html>

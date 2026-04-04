@@ -1,0 +1,17 @@
+<section class="auth">
+    <h1>Admin Login</h1>
+    <% if (data?.error) { %>
+        <div class="error">${ data.error }</div>
+    <% } %>
+    <form method="POST" action="/admin/login.html">
+        <label>
+            Username
+            <input type="text" name="username" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit" class="btn">Login</button>
+    </form>
+</section>

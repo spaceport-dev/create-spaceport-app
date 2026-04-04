@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{project_name}}</title>
+    <script defer src="https://cdn.jsdelivr.net/gh/spaceport-dev/hud-core.js@latest/hud-core.js"></script>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">{{project_name}}</a>
+        </nav>
+    </header>
+    <main>
+        <payload/>
+    </main>
+    <footer>
+        <p>&copy; {{project_name}}</p>
+    </footer>
+</body>
+</html>

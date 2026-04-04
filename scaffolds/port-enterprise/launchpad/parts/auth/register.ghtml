@@ -1,0 +1,22 @@
+<section class="auth">
+    <h1>Create Account</h1>
+    <% if (data?.error) { %>
+        <div class="error">${ data.error }</div>
+    <% } %>
+    <form method="POST" action="/auth/register.html">
+        <label>
+            Username
+            <input type="text" name="username" required>
+        </label>
+        <label>
+            Email
+            <input type="email" name="email" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit" class="btn">Create Account</button>
+    </form>
+    <p>Already have an account? <a href="/auth/login.html">Login</a></p>
+</section>

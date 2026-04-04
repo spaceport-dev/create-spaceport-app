@@ -1,0 +1,10 @@
+<section class="admin">
+    <h1>Admin Dashboard</h1>
+    <nav class="admin-nav">
+        <a href="/admin/overview.html">Overview</a>
+        <a href="/admin/users.html">Users</a>
+    </nav>
+    <div class="admin-content">
+        <p>Welcome, administrator.</p>
+    </div>
+</section>

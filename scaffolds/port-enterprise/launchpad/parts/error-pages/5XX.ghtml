@@ -1,0 +1,5 @@
+<section class="error-page">
+    <h1>Something Went Wrong</h1>
+    <p>An unexpected error occurred. Please try again later.</p>
+    <a href="/">Go home</a>
+</section>
