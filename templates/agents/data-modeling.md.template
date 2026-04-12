@@ -62,12 +62,14 @@ def item = Document.get('item-1', '{{database_name}}') as MyItem
 item.data.title = 'My Red Item'
 item.data.count++
 item.save()
-```
 
 // Usage (With custom methods for convenience)
-// Use when: calling from launchpad templates or other places where you want to encapsulate logic and ensure saving, or when the operations are common enough to warrant dedicated methods
+// Use when: calling from launchpad templates or other places where you want to
+// encapsulate logic and ensure saving, or when the operations are common enough
+// to warrant dedicated methods
 def item = Document.get('item-1', '{{database_name}}') as MyItem
 item.incrementCount() // increments count and saves in one step
+```
 
 Custom document classes go in a subdirectory within `modules/` (e.g., `modules/documents/` or `modules/data/`).
 
@@ -248,6 +250,7 @@ When dispatched:
 - Always call `.save()` after modifying documents
 - Use `Document.getUncached()` when you need guaranteed fresh data
 - Views are JavaScript functions that run inside CouchDB -- keep them simple
+- Avoid `get*()` / `set*()` prefixes on custom query methods -- Groovy treats them as property accessors. Use `grab*()`, `fetch*()`, etc. (see Row/Value examples above)
 - Migration scripts must be self-contained — they cannot reference project classes from `modules/`
 - Consult `documentation/documents-api.md` and `documentation/cargo-api.md` for details
 - After writing data-layer code, recommend dispatching the CouchDB Probe agent to verify

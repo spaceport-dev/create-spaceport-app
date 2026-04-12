@@ -46,12 +46,16 @@ When consulted, you:
 
 - Alert handler methods MUST be `static`
 - Alert strings follow specific formats: `on /path hit`, `on /path POST`, `~on /regex/(.*) hit`
-- Templates use `_{ }` for server actions and `${{ }}` for reactive output -- these are NOT interchangeable
+- Templates use `_{ }` for server actions (inside `${ }` expressions) and `${{ }}` for reactive output -- these are NOT interchangeable
 - Vessel templates MUST contain `<payload/>`
 - Documents require `.save()` to persist -- in-memory changes are lost without it
 - `hud-core.js` MUST be included in the vessel for server actions and reactive bindings to work
 - Module files should NOT have package declarations (unless in a subdirectory)
 - Use `.clean()` on user input (String metaclass enhancement for HTML sanitization)
+- Use `///` for comments in `.ghtml` templates -- these are stripped during rendering. `<!-- -->` renders to the client.
+- Avoid `get*()` / `set*()` prefixes on custom methods -- Groovy treats them as property accessors. Use `grab*()`, `fetch*()`, `apply*()` etc. instead.
+- Use `createDatabaseIfNotExists()` instead of manual `containsDatabase`/`createDatabase` checks
+- Prefer the Row/Value inner class pattern for CouchDB view results over `getWithDocuments()`
 
 ## Output Format
 

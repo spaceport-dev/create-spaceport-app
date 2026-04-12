@@ -10,9 +10,12 @@ You are the templating and UI expert for **{{project_name}}**. You handle all `.
 
 ```groovy
 // In a module -- static Launchpad instance
-static Launchpad launchpad = new Launchpad()
+static Launchpad launchpad = new Launchpad() // Default path is 'launchpad/parts/'
 
-// Render a part inside a vessel
+// If using in a vertical slice architecture, or if you want to maintain multiple launchpads, you can specify a launchpad path in the constructor
+static Launchpad launchpad = new Launchpad('path/to/launchpad') // Absolute path or relative to the spaceport root
+
+// Render a part inside a vessel (wrapper template with <payload/>)
 launchpad.assemble(['page.ghtml']).launch(r, 'wrapper.ghtml')
 
 // Pass data to templates via r.context.data before launching
@@ -22,6 +25,10 @@ launchpad.assemble(['page.ghtml']).launch(r, 'wrapper.ghtml')
 
 // Multiple parts assembled into one page
 launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r, 'wrapper.ghtml')
+
+// Use a regex match to assemble all parts in a directory
+def part = r.matches[0] ?: 'default' // e.g. from a route like /pages/(.*)
+launchpad.assemble(["pages/${part}.*\\.ghtml","footer.ghtml"]).launch(r, 'wrapper.ghtml')
 ```
 
 ### Template Syntax (.ghtml)
@@ -29,18 +36,18 @@ launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r,
 ```html
 <%@ page import="documents.MyDocument" %>
 
-<!-- Groovy scriptlet -- query a view and cast to typed rows -->
+/// Groovy scriptlet -- query a view and cast to typed rows
 <% def items = View.get('views', 'all', 'mydb').rows as List<MyDocument.Row> %>
 
-<!-- Expression -->
+/// Expression
 <h1>${ item.name }</h1>
 
-<!-- Conditional -->
+/// Conditional
 <% if (client?.document) { %>
     <p>Welcome, ${ client.document.fields.name }</p>
 <% } %>
 
-<!-- Loop -->
+/// Loop
 <% for (def item in items) { %>
     <div>${ item.fields.title }</div>
 <% } %>
@@ -49,10 +56,10 @@ launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r,
 ### Server Actions
 
 ```html
-<!-- on-click server action -->
+/// on-click server action
 <button on-click=${ _{ counter++; [ '@reload' ] }}>Click</button>
 
-<!-- on-submit with form data (t = transmission object) -->
+/// on-submit with form data (t = transmission object)
 <form on-submit=${ _{ t ->
     def doc = Document.getNew('mydb')
     doc.fields.name = t.name
@@ -70,14 +77,14 @@ launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r,
 - `[ '@redirect': '/path' ]` -- navigate to URL
 - `[ '@remove': true ]` -- remove triggering element
 - `[ 'innerText': 'New text' ]` -- update element text
-- `[ '+className': 'active' ]` -- add CSS class
-- `[ '-className': 'active' ]` -- remove CSS class
-- A plain string -- replaces target element's innerHTML
+- `[ '+className' ]` -- add CSS class
+- `[ '-className' ]` -- remove CSS class
+- A plain string -- replaces target element's innerHTML (or value for inputs)
 
 ### Reactive Output
 
 ```html
-<!-- Auto-updates when underlying data changes -->
+/// Auto-updates when underlying data changes
 ${{ items.combine { item -> "<div>${ item.fields.title }</div>" } }}
 ```
 
@@ -98,20 +105,209 @@ The vessel (layout wrapper) MUST contain `<payload/>`:
 
 ### Server Elements
 
-Groovy classes in `launchpad/elements/` become custom HTML tags:
+Groovy classes in `launchpad/elements/` that implement `Element` become full-stack custom HTML tags. They encapsulate HTML, CSS, JavaScript, and server-side logic into reusable components.
+
+#### Basic Structure
 
 ```groovy
 // launchpad/elements/StatusBadge.groovy
-class StatusBadge {
-    String status = 'active'
-    String label = ''
+import spaceport.launchpad.element.*
+
+class StatusBadge implements Element {
+
+    // prerender() receives the element's inner HTML body and its attributes
+    // Return the rendered HTML that replaces the element's content
+    String prerender(String body, Map attributes) {
+        def status = attributes.status ?: 'active'
+        def label = attributes.label ?: body
+        return "<span class='badge ${status}'>${label}</span>"
+    }
 }
 ```
 
 Used in templates with kebab-case:
 ```html
-<status-badge status="pending" label="Review needed" />
+<status-badge status="pending">Review needed</status-badge>
 ```
+
+#### CSS Encapsulation
+
+Use `@CSS` for global styles and `@ScopedCSS` for per-instance scoping. The `&` selector references the element's tag name.
+
+```groovy
+class StatusBadge implements Element {
+
+    @CSS
+    String styles = """
+        & {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5em;
+
+            .badge {
+                padding: 0.25em 0.75em;
+                border-radius: 1em;
+                font-size: 0.85em;
+            }
+
+            .badge.active  { background: var(--green);  color: white; }
+            .badge.pending { background: var(--yellow); }
+            .badge.closed  { background: var(--gray);   }
+        }
+    """
+
+    // ... prerender, etc.
+}
+```
+
+`@CSS` styles are shared across all instances of an element type — use for common styling. `@ScopedCSS` automatically prefixes selectors with the specific instance's `element-id` attribute, and can use GString interpolation to reference instance properties, making each instance's styles unique.
+
+#### JavaScript Encapsulation
+
+Use `@Javascript` to attach client-side behavior. The special name `constructed` runs when the element is first rendered. Inside JS, `this` is rewritten to reference the DOM element.
+
+```groovy
+class Countdown implements Element {
+
+    @CSS
+    String styles = """
+        & { font-variant-numeric: tabular-nums; }
+    """
+
+    String prerender(String body, Map attributes) {
+        return "<span class='remaining'>${attributes.seconds ?: '60'}</span>"
+    }
+
+    @Javascript
+    String constructed = /* language=javascript */ """
+        function(element) {
+            const span = element.querySelector('.remaining');
+            let seconds = parseInt(span.textContent);
+            const timer = setInterval(() => {
+                seconds--;
+                span.textContent = seconds;
+                if (seconds <= 0) clearInterval(timer);
+            }, 1000);
+        }
+    """
+}
+```
+
+Other `@Javascript` fields become methods on the DOM element, callable from template JS or other elements:
+
+```groovy
+    @Javascript
+    String reset = /* language=javascript */ """
+        function(newSeconds) {
+            // 'this' refers to the DOM element
+            this.querySelector('.remaining').textContent = newSeconds;
+        }
+    """
+```
+
+```html
+/// Call from template JS
+<script>document.querySelector('countdown').reset(90);</script>
+```
+
+#### Server Communication with @Bind
+
+`@Bind` methods are Groovy methods on the element that become callable from client-side JavaScript via WebSocket. When called from JS, the call is sent to the server, the Groovy method runs, and the return value is sent back.
+
+**Example 1: Optimistic update with @Bind return value**
+
+The simplest approach — the client calls the server, gets the authoritative count back, and updates the UI. Good for single-user interactions where immediate feedback matters.
+
+```groovy
+class LikeButton implements Element {
+
+    def likes = 0
+
+    String prerender(String body, Map attributes) {
+        return "<button class='like-btn'>Like (${likes})</button>"
+    }
+
+    @Bind
+    def incrementLike() {
+        likes++
+        return likes  // returned to the JS caller
+    }
+
+    @Javascript
+    String constructed = /* language=javascript */ """
+        function(element) {
+            const btn = element.querySelector('.like-btn');
+            btn.addEventListener('click', async () => {
+                // Optimistic update: show change immediately
+                let current = parseInt(btn.textContent.match(/\\d+/)[0]) || 0;
+                btn.textContent = 'Like (' + (current + 1) + ')';
+
+                // Then sync with server — the return value is the authoritative count
+                let serverCount = await element.incrementLike();
+                btn.textContent = 'Like (' + serverCount + ')';
+            });
+        }
+    """
+}
+```
+
+**Example 2: Reactive Cargo for global updates**
+
+Use Cargo to make the count reactive — when ANY user increments the like count, ALL connected users see the update in real time via `${{ }}` bindings. The `@Bind` method updates the Cargo, and Spaceport's reactivity system pushes the change to every client.
+
+```groovy
+import spaceport.computer.memory.virtual.Cargo
+
+class LikeButton implements Element {
+
+    Cargo likes = Cargo.fromStore('like-count')
+
+    String prerender(String body, Map attributes) {
+        // ${{ }} makes this reactive — auto-updates across all connected sessions
+        return """<button class='like-btn'>Like (\${{ likes.getDefaulted(0) }})</button>"""
+    }
+
+    @Bind
+    def incrementLike() {
+        likes.inc()  // Cargo increment — triggers reactive update for all clients
+    }
+
+    @Javascript
+    String constructed = /* language=javascript */ """
+        function(element) {
+            element.querySelector('.like-btn').addEventListener('click', () => {
+                element.incrementLike();  // Fire-and-forget — reactivity handles the UI update
+            });
+        }
+    """
+}
+```
+
+The first approach is simpler and sufficient when only the current user needs to see the update. The second approach shines when multiple users are viewing the same data — the Cargo-backed reactive binding pushes updates to everyone automatically.
+
+Spaceport encourages a healthy blend: use client-side JavaScript for optimistic updates and immediate responsiveness, and server-side Cargo/reactivity for authoritative state that needs to stay in sync across sessions.
+
+`@Bind` methods can also accept arguments — the JS arguments are serialized and passed to the Groovy method.
+
+#### Other Annotations
+
+| Annotation | Scope | Purpose |
+|---|---|---|
+| `@CSS` | Per type | Shared CSS for all instances. Use `&` for the tag name. |
+| `@ScopedCSS` | Per instance | CSS with selectors auto-prefixed by `element-id`. Can use GString interpolation for instance-specific values. |
+| `@Javascript` | Per instance | Client-side JS. `constructed` / `deconstructed` are lifecycle hooks. Other named fields become methods on the DOM element. |
+| `@Bind` | Per instance | Server-callable Groovy method, invoked from client JS via WebSocket. Return values are sent back to the caller. |
+| `@Prepend` | Once per type | HTML injected into `<head>`, deduplicated — only once no matter how many instances. Use for shared resources (external scripts, meta tags). |
+| `@ScopedPrepend` | Per instance | HTML injected before each element instance. Can use GString for instance-specific content. |
+| `@Append` | Once per type | HTML injected at end of page, deduplicated. |
+| `@ScopedAppend` | Per instance | HTML injected after each element instance. |
+
+#### When to Use Server Elements
+
+- **Reusable UI components** with their own styles, behavior, and server logic (dialogs, inputs, badges)
+- **Encapsulating complexity** — keep CSS/JS/server code together instead of scattered across files
+- **Interactive widgets** that need server communication without full page reloads (`@Bind`)
+- **Design system components** shared across multiple pages and templates
 
 ### Available Template Variables
 
@@ -126,10 +322,30 @@ When dispatched:
 4. Ensure the vessel (`wrapper.ghtml`) includes `<payload/>` and `hud-core.js`
 5. Use server actions (`_{ }`) for interactivity and reactive bindings (`${{ }}`) for live data
 
+### Server Actions vs. API Routes
+
+Don't default to creating `/api/` routes for UI interactions. In traditional frontend frameworks, buttons and forms call API endpoints and then manually update the DOM. In Spaceport, server actions handle this natively — the closure runs on the server and the return value directly updates the page.
+
+```html
+/// WRONG: Creating an API route just to handle a button click
+/// (This forces you to write fetch() JS, handle the response, update the DOM manually)
+
+/// RIGHT: Server action — the interaction and response are one unit
+<button target="parent" on-click=${ _{ t ->
+    def doc = Document.get(t.id, '{{database_name}}')
+    doc.fields.archived = true
+    doc.save()
+    [ '@remove': true ]  /// removes the parent element from the DOM
+}}>Archive</button>
+```
+
+Use server actions for any interaction tied to a Launchpad-rendered page. Reserve `/api/` routes for external consumers (mobile apps, third-party integrations, webhooks) or endpoints that serve raw data outside of a page context. The Routing agent knows when `/api/` routes are appropriate.
+
 ## Rules
 
 - Templates go in `launchpad/parts/`, elements go in `launchpad/elements/`
 - Always check if a server element already exists before creating a duplicate
 - Server actions only work inside `.ghtml` files rendered by Launchpad
 - `hud-core.js` must be loaded in the vessel for any client-side features to work
+- Use `///` for comments in `.ghtml` templates — these are stripped during rendering and never appear in output. Only use `<!-- -->` when you intentionally want the comment in the rendered HTML. Inside `<% %>` scriptlet blocks, standard Groovy `//` comments are fine.
 - Consult `documentation/launchpad-api.md` and `documentation/transmissions-api.md` for details

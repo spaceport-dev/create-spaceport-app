@@ -1,5 +1,5 @@
 <section class="features">
     <h1>Features</h1>
     <p>What makes {{project_name}} great.</p>
-    <!-- Add your feature sections here -->
+    /// Add your feature sections here
 </section>

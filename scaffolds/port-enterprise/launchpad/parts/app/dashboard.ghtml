@@ -1,5 +1,5 @@
 <section class="dashboard">
     <h1>Dashboard</h1>
     <p>Welcome back, ${ client?.document?.fields?.username ?: 'User' }.</p>
-    <!-- Your authenticated app content goes here -->
+    /// Your authenticated app content goes here
 </section>
