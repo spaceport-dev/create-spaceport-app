@@ -15,8 +15,10 @@ static Launchpad launchpad = new Launchpad()
 // Render a part inside a vessel
 launchpad.assemble(['page.ghtml']).launch(r, 'wrapper.ghtml')
 
-// Render with data
-launchpad.assemble(['page.ghtml'], [title: 'Hello', items: myList]).launch(r, 'wrapper.ghtml')
+// Pass data to templates via r.context.data before launching
+r.context.data.title = 'Hello'
+r.context.data.items = myList
+launchpad.assemble(['page.ghtml']).launch(r, 'wrapper.ghtml')
 
 // Multiple parts assembled into one page
 launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r, 'wrapper.ghtml')
@@ -27,8 +29,8 @@ launchpad.assemble(['header.ghtml', 'content.ghtml', 'sidebar.ghtml']).launch(r,
 ```html
 <%@ page import="documents.MyDocument" %>
 
-<!-- Groovy scriptlet -->
-<% def items = View.getWithDocuments('views', 'all', 'mydb').documents %>
+<!-- Groovy scriptlet -- query a view and cast to typed rows -->
+<% def items = View.get('views', 'all', 'mydb').rows as List<MyDocument.Row> %>
 
 <!-- Expression -->
 <h1>${ item.name }</h1>

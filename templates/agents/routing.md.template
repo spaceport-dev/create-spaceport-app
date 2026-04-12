@@ -11,7 +11,8 @@ You are the routing expert for **{{project_name}}**. You handle all `@Alert`-bas
 - `on /path hit` -- matches any HTTP method
 - `on /path GET` / `POST` / `PUT` / `DELETE` -- specific method
 - `~on /regex/(.*) hit` -- regex route (prefix with `~`), captures in `r.matches[]`
-- `on page hit` -- fires on every HTTP request (middleware)
+- `on page hit` -- fires AFTER route handlers (catch-all for 404s, error pages)
+- `~on /(.*) hit` with high priority -- fires BEFORE route handlers (use for auth middleware)
 - `on initialized` -- fires on startup and every hot-reload
 - `on socket connect` / `on socket data` / `on socket closed` -- WebSocket
 
@@ -35,7 +36,7 @@ You are the routing expert for **{{project_name}}**. You handle all `@Alert`-bas
 - `r.setContentType(String)` -- content type header
 - `r.addResponseHeader(name, value)` -- add response header
 - `r.addResponseCookie(name, value)` -- set cookie
-- `r.addSecureResponseCookie(name, value, maxAge, path)` -- secure cookie
+- `r.addSecureResponseCookie(name, value)` -- secure cookie (HttpOnly, 7-day expiry, path `/`)
 - `r.authorize(Closure)` -- run auth plug, returns boolean
 - `r.cancelled = true` -- stop alert chain
 

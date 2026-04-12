@@ -13,6 +13,7 @@ import spaceport.computer.memory.physical.Document
 
 // Get or create
 def doc = Document.get('my-id', '{{database_name}}')
+def existingDoc = Document.getIfExists('my-id', '{{database_name}}') // null if not exists
 def newDoc = Document.getNew('{{database_name}}')
 
 // Read/write fields
@@ -22,10 +23,10 @@ doc.save()
 // Check existence
 if (Document.exists('my-id', '{{database_name}}')) { ... }
 
-// Get uncached (bypass cache)
+// Get uncached (bypass cache), e.g. after an external update, or isolated in a local scope
 def fresh = Document.getUncached('my-id', '{{database_name}}')
 
-// Delete
+// Delete/Remove
 doc.remove()
 ```
 
@@ -34,56 +35,178 @@ doc.remove()
 ```groovy
 class MyItem extends Document {
     def type = 'my-item'
-    def customProperties = ['title', 'tags', 'createdAt']
+    def customProperties = ['owner', 'tags', 'data', 'createdAt']
 
-    String title = ''
-    List<String> tags = []
-    String createdAt = ''
+    // Optional inner data class for structured fields
+    class InnerData {
+        String title = 'Untitled'  // default value
+        Integer count = 0          // default value
+        Boolean active = true      // default value
+    }
+
+    // Optional methods for business-logic convenience
+    void incrementCount() {
+        data.count++
+        save() // remember to save after modifying!
+    }
+
+    String owner = 'Unknown' // Top-level property
+    InnerData data = new InnerData()
+    List<String> tags = []    // default to empty list
+    Long createdAt = System.currentTimeMillis()
 }
 
-// Usage
-def item = Document.getAs(MyItem, 'item-1', '{{database_name}}')
-item.title = 'Updated'
+// Usage (Direct manipulation of custom properties, including nested data)
+// Use when: you need full control, or are doing complex updates that don't fit neatly into custom methods
+def item = Document.get('item-1', '{{database_name}}') as MyItem
+item.data.title = 'My Red Item'
+item.data.count++
 item.save()
 ```
 
-Custom document classes go in `modules/documents/` (or a subdirectory within modules).
+// Usage (With custom methods for convenience)
+// Use when: calling from launchpad templates or other places where you want to encapsulate logic and ensure saving, or when the operations are common enough to warrant dedicated methods
+def item = Document.get('item-1', '{{database_name}}') as MyItem
+item.incrementCount() // increments count and saves in one step
+
+Custom document classes go in a subdirectory within `modules/` (e.g., `modules/documents/` or `modules/data/`).
 
 ### Views (CouchDB Queries)
 
+Views are JavaScript map functions stored in CouchDB. Define them with `setViewIfNeeded` (typically in an `on initialized` handler), and query with `View.get()`.
+
+#### Defining a View
+
 ```groovy
 import spaceport.computer.memory.physical.ViewDocument
-import spaceport.computer.memory.physical.View
 
-// Create/update a view
-ViewDocument.get('views', '{{database_name}}').setViewIfNeeded('by_type', '''
-    function(doc) {
-        if (doc.type) emit(doc.type, null);
+@Alert('on initialized')
+static _init(Result r) {
+    Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}')
+
+    ViewDocument.get('views', '{{database_name}}').setViewIfNeeded('list-items', '''
+        function(doc) {
+            if (doc.type === 'my-item') {
+                emit(doc.createdAt, {
+                    title:  doc.data.title,
+                    owner:  doc.owner,
+                    active: doc.data.active,
+                    tags:   doc.tags
+                });
+            }
+        }
+    ''')
+}
+```
+
+Only emit the fields you need for listings and filtering — not the entire document. Load the full document on demand when needed.
+
+#### The Row/Value Pattern
+
+Define inner `static class Row` and `static class Value` on your Document that mirror the shape of the view's `emit()` output. This gives typed property access instead of raw maps.
+
+```groovy
+class MyItem extends Document {
+
+    // Row schema for the 'list-items' view
+    static class Row {
+        String id       // CouchDB document _id (always present)
+        String key      // The emit() key -- here, createdAt timestamp
+        Value  value    // The emit() value object
+
+        static class Value {
+            String title
+            String owner
+            Boolean active
+            List<String> tags
+        }
+
+        // Load the full document on demand (when you need more than the view data)
+        MyItem grabDocument() {
+            // getIfExists uses the cache by default, so there's no worry of accidentally loading conflicting versions of the same document
+            return MyItem.getIfExists(id, '{{database_name}}') as MyItem
+        }
+
     }
-''')
 
-// Query
-def results = View.getWithDocuments('views', 'by_type', '{{database_name}}')
-results.documents.each { doc -> println doc.fields.title }
+    // Query helpers -- avoid get/set prefixes (Groovy treats them as property accessors)
+    static List<Row> grabAll() {
+        return View.get('views', 'list-items', '{{database_name}}').rows as List<Row>
+    }
+
+    static List<Row> grabActive() {
+        return grabAll().findAll { it.value.active }
+    }
+
+    // ... rest of class
+}
+```
+
+Usage:
+
+```groovy
+def items = MyItem.grabAll()
+items.each { row -> println "${row.value.title} by ${row.value.owner}" }
+
+// Load full document only when needed
+def item = items.first().grabDocument()
+item.data.count++
+item.save()
+```
+
+If a document class has multiple views with different shapes, use descriptively named Row classes for each:
+
+```groovy
+class MyItem extends Document {
+
+    // For the 'list-items' view (lightweight listing)
+    static class Row {
+        String id, key
+        Value value
+        static class Value { String title; String owner; Boolean active }
+        MyItem grabDocument() { return MyItem.getIfExists(id, '{{database_name}}') as MyItem }
+    }
+
+    // For the 'items-by-tag' view (tag-focused queries)
+    static class TagRow {
+        String id, key   // key = tag name
+        TagValue value
+        static class TagValue { String title; Long createdAt }
+        MyItem grabDocument() { return MyItem.getIfExists(id, '{{database_name}}') as MyItem }
+    }
+
+    static List<Row> grabAll() {
+        return View.get('views', 'list-items', '{{database_name}}').rows as List<Row>
+    }
+
+    static List<TagRow> grabByTag(String tag) {
+        return View.get('views', 'items-by-tag', '{{database_name}}', [key: "\"${tag}\""]).rows as List<TagRow>
+    }
+}
 ```
 
 ### Migrations
 
-Migrations live in `migrations/` and extend `Migration`:
+Migrations are plain Groovy scripts in `migrations/`. They run in a minimal environment with only core Spaceport classes, metaclass enhancements, and a database connection — **project source modules are NOT loaded**.
 
 ```groovy
-import spaceport.bridge.Migration
 import spaceport.Spaceport
+import spaceport.bridge.Command
 
-class CreateMyDatabase extends Migration {
-    void run() {
-        Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}')
-        // Set up views, seed data, etc.
-    }
+Command.with {
+
+    printBox("""
+    This migration creates the application database.
+    """)
+
+    Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}')
+    success("Database ready.")
 }
 ```
 
 Run with: `java -jar spaceport.jar --migrate config.spaceport`
+
+For setup that needs project classes (views, app-specific state), use `@Alert('on initialized')` in your source modules instead — this fires after all modules are loaded, on every startup and hot-reload.
 
 ### Cargo (Reactive Data Containers)
 
@@ -125,6 +248,6 @@ When dispatched:
 - Always call `.save()` after modifying documents
 - Use `Document.getUncached()` when you need guaranteed fresh data
 - Views are JavaScript functions that run inside CouchDB -- keep them simple
-- Migration class names must be unique and descriptive
+- Migration scripts must be self-contained — they cannot reference project classes from `modules/`
 - Consult `documentation/documents-api.md` and `documentation/cargo-api.md` for details
 - After writing data-layer code, recommend dispatching the CouchDB Probe agent to verify
