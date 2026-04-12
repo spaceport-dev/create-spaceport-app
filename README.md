@@ -20,7 +20,7 @@ Bootstrap a new Spaceport project with AI-assisted development tooling.
 
 1. Clone this repo:
    ```bash
-   git clone https://github.com/spaceport-dev/agentic my-project
+   git clone https://github.com/spaceport-dev/create-spaceport-app my-project
    cd my-project
    ```
 
