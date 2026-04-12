@@ -28,8 +28,9 @@ class Router {
     static _loginPost(HttpResult r) {
         def username = r.context.data.username?.toString()?.clean()
         def password = r.context.data.password?.toString()
-        def client = Client.authenticate(username, password, '{{database_name}}')
+        def client = Client.getAuthenticatedClient(username, password)
         if (client) {
+            client.attachCookie(r.context.cookies.'spaceport-uuid')
             def returnUrl = r.context.data.return ?: '/'
             r.setRedirectUrl(returnUrl)
         } else {
@@ -39,7 +40,10 @@ class Router {
 
     @Alert('on /logout hit')
     static _logout(HttpResult r) {
-        r.context.client?.deauthenticate()
+        def client = r.context.client
+        if (client?.authenticated) {
+            client.removeCookie(r.context.cookies.'spaceport-uuid')
+        }
         r.setRedirectUrl('/')
     }
 

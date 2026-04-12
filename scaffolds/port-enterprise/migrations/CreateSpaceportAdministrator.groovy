@@ -1,23 +1,59 @@
-import spaceport.bridge.Migration
 import spaceport.Spaceport
+import spaceport.bridge.Command
 import spaceport.personnel.ClientDocument
 
-class CreateSpaceportAdministrator extends Migration {
+Command.with {
 
-    void run() {
-        Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}')
+    printBox("""
+    This migration will create a Spaceport administrator
+    in the 'users' database, or promote an existing user.
+    """)
 
-        if (!ClientDocument.exists('administrator', '{{database_name}}')) {
-            def admin = ClientDocument.getNew('{{database_name}}')
-            admin._id = 'administrator'
-            admin.fields.username = 'admin'
-            admin.fields.role = 'administrator'
-            admin.setPassword('changeme')
-            admin.save()
-            println "Created administrator account (username: admin, password: changeme)"
-            println "IMPORTANT: Change the default password after first login"
-        } else {
-            println "Administrator account already exists, skipping"
+    // The 'users' database is created automatically by Spaceport's ClientRegistry.
+
+    def username = promptInput('Enter a new username (default: administrator)')
+    if (!username) username = 'administrator'
+
+    // Check if the user already exists
+    if (ClientDocument.getClientDocument(username)) {
+        def user = ClientDocument.getClientDocument(username)
+
+        if (user.hasPermission('administrator')) {
+            success("User ${username} already exists and is already an administrator.")
+            return
         }
+
+        error("User already exists. Promote instead?")
+        def promote = promptInput('Promote user to administrator? (y/(n))')
+
+        if (promote == 'y' || promote == 'Y') {
+            user.addPermission('administrator')
+            success("User ${username} promoted to administrator.")
+            return
+        } else {
+            error("User already exists. Exiting.")
+            return
+        }
+    }
+
+    // Prompt for password
+    def password = ''
+    while (!password) {
+        password = promptInput('Enter a new password')
+        if (password != promptInput('Re-enter password to confirm')) {
+            error('Passwords do not match. Please try again.')
+            password = ''
+        }
+    }
+
+    // Create the administrator
+    def user = ClientDocument.createNewClientDocument(username, password)
+    if (user) {
+        user.addPermission('administrator')
+        user.fields.role = 'administrator'
+        user.save()
+        success("Created new administrator: ${username}")
+    } else {
+        error("Failed to create administrator.")
     }
 }

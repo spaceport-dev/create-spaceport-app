@@ -11,7 +11,6 @@ class App {
     @Alert('on initialized')
     static _init(Result r) {
         Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}')
-        Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}-users')
         println "{{project_name}} initialized"
     }
 

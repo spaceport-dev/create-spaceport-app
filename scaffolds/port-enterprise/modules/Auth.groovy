@@ -15,7 +15,7 @@ class Auth {
     }
 
     static Closure adminAuthPlug = { HttpResult r ->
-        if (!r.context.client?.document || r.context.client.document.fields.role != 'administrator') {
+        if (!r.context.client?.document || !r.context.client.document.hasPermission('administrator')) {
             r.setRedirectUrl('/admin/login.html')
             return false
         }
@@ -33,8 +33,9 @@ class Auth {
     static _userLoginPost(HttpResult r) {
         def username = r.context.data.username?.toString()?.clean()
         def password = r.context.data.password?.toString()
-        def client = Client.authenticate(username, password, '{{database_name}}-users')
+        def client = Client.getAuthenticatedClient(username, password)
         if (client) {
+            client.attachCookie(r.context.cookies.'spaceport-uuid')
             def returnUrl = r.context.data.return ?: '/app'
             r.setRedirectUrl(returnUrl)
         } else {
@@ -53,26 +54,30 @@ class Auth {
         def password = r.context.data.password?.toString()
         def email = r.context.data.email?.toString()?.clean()
 
-        if (ClientDocument.exists(username, '{{database_name}}-users')) {
+        def user = ClientDocument.createNewClientDocument(username, password)
+        if (!user) {
             App.launchpad.assemble(['auth/register.ghtml'], [error: 'Username already taken']).launch(r, 'wrapper.ghtml')
             return
         }
 
-        def user = ClientDocument.getNew('{{database_name}}-users')
-        user._id = username
-        user.fields.username = username
         user.fields.email = email
         user.fields.role = 'user'
-        user.setPassword(password)
         user.save()
 
-        Client.authenticate(username, password, '{{database_name}}-users')
+        // Log the new user in
+        def client = Client.getAuthenticatedClient(username, password)
+        if (client) {
+            client.attachCookie(r.context.cookies.'spaceport-uuid')
+        }
         r.setRedirectUrl('/app')
     }
 
     @Alert('on /logout hit')
     static _logout(HttpResult r) {
-        r.context.client?.deauthenticate()
+        def client = r.context.client
+        if (client?.authenticated) {
+            client.removeCookie(r.context.cookies.'spaceport-uuid')
+        }
         r.setRedirectUrl('/')
     }
 
@@ -87,8 +92,9 @@ class Auth {
     static _adminLoginPost(HttpResult r) {
         def username = r.context.data.username?.toString()?.clean()
         def password = r.context.data.password?.toString()
-        def client = Client.authenticate(username, password, '{{database_name}}')
-        if (client && client.document?.fields?.role == 'administrator') {
+        def client = Client.getAuthenticatedClient(username, password)
+        if (client && client.document?.hasPermission('administrator')) {
+            client.attachCookie(r.context.cookies.'spaceport-uuid')
             r.setRedirectUrl('/admin')
         } else {
             App.launchpad.assemble(['admin/login.ghtml'], [error: 'Invalid credentials']).launch(r, 'wrapper.ghtml')

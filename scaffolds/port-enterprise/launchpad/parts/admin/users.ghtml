@@ -6,7 +6,7 @@
         <a href="/admin/users.html">Users</a>
     </nav>
     <div class="admin-content">
-        <% def users = View.getWithDocuments('_all_docs', null, '{{database_name}}-users')?.documents ?: [] %>
+        <% def users = View.get('views', 'all_users', 'users')?.rows ?: [] %>
         <table>
             <thead>
                 <tr>
@@ -16,11 +16,11 @@
                 </tr>
             </thead>
             <tbody>
-                <% for (def user in users) { %>
+                <% for (def row in users) { %>
                     <tr>
-                        <td>${ user.fields.username }</td>
-                        <td>${ user.fields.email }</td>
-                        <td>${ user.fields.role }</td>
+                        <td>${ row.key }</td>
+                        <td>${ row.value?.email ?: '' }</td>
+                        <td>${ row.value?.role ?: '' }</td>
                     </tr>
                 <% } %>
             </tbody>

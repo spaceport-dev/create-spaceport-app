@@ -1,20 +1,27 @@
-import spaceport.bridge.Migration
 import spaceport.Spaceport
+import spaceport.bridge.Command
 import spaceport.computer.memory.physical.ViewDocument
 
-class CreateUsersDatabase extends Migration {
+Command.with {
 
-    void run() {
-        Spaceport.main_memory_core.createDatabaseIfNotExists('{{database_name}}-users')
+    printBox("""
+    This migration registers the 'all_users' view in the 'users' database
+    for the admin user management panel.
 
-        ViewDocument.get('views', '{{database_name}}-users').setViewIfNeeded('all_users', '''
-            function(doc) {
-                if (doc.fields && doc.fields.username) {
-                    emit(doc.fields.username, null);
-                }
+    Note: The 'users' database itself is created automatically by Spaceport.
+    """)
+
+    // Register a view for listing all users in the admin panel
+    ViewDocument.get('views', 'users').setViewIfNeeded('all_users', '''
+        function(doc) {
+            if (doc.fields && doc.fields.username) {
+                emit(doc.fields.username, {
+                    email: doc.fields.email || null,
+                    role:  doc.fields.role  || null
+                });
             }
-        ''')
+        }
+    ''')
 
-        println "Users database and views created"
-    }
+    success("User views registered.")
 }
