@@ -40,12 +40,11 @@ After collecting all answers, do the following:
 
 Create `config.spaceport` in the project root using the collected values:
 
-```yaml
-spaceport name: PROJECT_NAME
+spaceport name: {{project_name}}
 
 host:
   address: 127.0.0.1
-  port: SERVER_PORT
+  port: {{server_port}}
 
 debug: true
 
@@ -55,9 +54,9 @@ logging:
 
 memory cores:
   main:
-    address: COUCHDB_ADDRESS
-    username: COUCHDB_USERNAME
-    password: COUCHDB_PASSWORD
+    address: {{couchdb_address}}
+    username: {{couchdb_username}}
+    password: {{couchdb_password}}
 
 source modules:
   paths:
@@ -65,8 +64,7 @@ source modules:
 
 static assets:
   paths:
-    /assets/* : assets/
-```
+    /assets/ : assets/*
 
 ### 2b. Copy scaffold files
 
@@ -136,13 +134,16 @@ Read each template file in `templates/`, replace all `{{placeholder}}` values wi
 
 ## Phase 4: Cleanup and Handoff
 
-1. Delete the `templates/` directory (no longer needed)
-2. Delete the `scaffolds/` directory (no longer needed)
-3. Delete `BOOTSTRAP.md` (this file -- no longer needed)
+1. Download Spaceport: `wget https://www.spaceport.sh/builds/spaceport-latest.jar -O spaceport.jar`
+2. Delete the `templates/` directory (no longer needed)
+3. Delete the `scaffolds/` directory (no longer needed)
+4. Delete `BOOTSTRAP.md` (this file -- no longer needed)
 
-4. Show me the final project directory tree
+Note: Keep the `documentation/` directory -- it serves as a framework reference for agents and developers working in the project.
 
-5. Give me a brief summary:
+5. Show me the final project directory tree
+
+6. Give me a brief summary:
    - What scaffold was used
    - What files were created
    - How to start the server: `java -jar spaceport.jar --start config.spaceport`
