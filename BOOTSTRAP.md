@@ -14,7 +14,7 @@ This repo contains:
 
 ## Phase 1: Ask Me About My Project
 
-Ask these questions ONE AT A TIME. Wait for my answer before asking the next question.
+Ask these questions ONE AT A TIME. Wait for my answer before asking the next question. If the user goes off-topic or starts asking unrelated questions, answer briefly and then remind them where you left off in the bootstrap process.
 
 1. **What are you building?** Ask me to describe my project in a sentence or two.
 
