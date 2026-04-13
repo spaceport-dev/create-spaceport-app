@@ -9,7 +9,9 @@ Command.with {
     in the 'users' database, or promote an existing user.
     """)
 
-    // The 'users' database is created automatically by Spaceport's ClientRegistry.
+    // Ensure the 'users' database exists — migrations run before the app
+    // initializes, so ClientRegistry may not have created it yet.
+    Spaceport.main_memory_core.createDatabaseIfNotExists('users')
 
     def username = promptInput('Enter a new username (default: administrator)')
     if (!username) username = 'administrator'
