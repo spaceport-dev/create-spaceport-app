@@ -17,10 +17,9 @@ Command.with {
     if (!username) username = 'administrator'
 
     // Check if the user already exists
-    if (ClientDocument.getClientDocument(username)) {
-        def user = ClientDocument.getClientDocument(username)
-
-        if (user.hasPermission('spaceport-administrator')) {
+    def existing = ClientDocument.getClientDocument(username)
+    if (existing) {
+        if (existing.hasPermission('spaceport-administrator')) {
             success("User ${username} already exists and is already an administrator.")
             return
         }
@@ -29,7 +28,8 @@ Command.with {
         def promote = promptInput('Promote user to administrator? (y/(n))')
 
         if (promote == 'y' || promote == 'Y') {
-            user.addPermission('spaceport-administrator')
+            existing.addPermission('spaceport-administrator')
+            existing.save()
             success("User ${username} promoted to administrator.")
             return
         } else {
