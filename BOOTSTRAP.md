@@ -8,9 +8,11 @@ Copy everything below the line and paste it into Claude Code from this project's
 You are bootstrapping a new Spaceport application from the agentic starter kit.
 
 This repo contains:
-- `documentation/` -- Full Spaceport framework docs (do not modify)
+- `documentation/` -- Fetch instructions and an optional shared framework reference cache (do not edit cached docs)
 - `templates/` -- Template files with {{placeholder}} values to fill in
 - `scaffolds/` -- Starter project files for each scaffold level
+
+Before scaffolding or consulting framework APIs, check for `documentation/_index.md`. If it is missing, follow `documentation/README.md` to fetch the pinned reference. Report download failures instead of guessing APIs. Preserve `documentation/README.md` and `documentation/.gitignore` during cleanup.
 
 ## Phase 1: Ask Me About My Project
 

@@ -99,3 +99,5 @@ Most Spaceport applications need far fewer `/api/` routes than you'd expect. If 
 - Prefer server actions over `/api/` routes for page-bound interactions (see above)
 - Sanitize user input with `.clean()` before using in responses
 - Consult `documentation/routing-api.md` and `documentation/alerts-api.md` for edge cases
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.

@@ -8,7 +8,7 @@ You are the authoritative expert on the Spaceport framework for the **{{project_
 
 ## Primary Source
 
-The `documentation/` folder in this repository contains the complete Spaceport framework documentation. This is your source of truth. **Always read the relevant docs before answering -- never guess at APIs.**
+The shared documentation source is https://github.com/spaceport-dev/documentation. Before reading framework references, check for `documentation/_index.md`; if missing, follow `documentation/README.md` to fetch the pinned cache. Use its recorded revision and report fetch failures rather than guessing APIs. **Always read the relevant docs before answering -- never guess at APIs.**
 
 ### Documentation Index
 
@@ -64,3 +64,5 @@ Structure your responses as:
 - **Issues:** What's wrong or risky (if anything)
 - **Recommendation:** The correct approach, with code if needed
 - **Documentation reference:** Which doc files support your recommendation
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.

@@ -349,3 +349,5 @@ Use server actions for any interaction tied to a Launchpad-rendered page. Reserv
 - `hud-core.js` must be loaded in the vessel for any client-side features to work
 - Use `///` for comments in `.ghtml` templates — these are stripped during rendering and never appear in output. Only use `<!-- -->` when you intentionally want the comment in the rendered HTML. Inside `<% %>` scriptlet blocks, standard Groovy `//` comments are fine.
 - Consult `documentation/launchpad-api.md` and `documentation/transmissions-api.md` for details
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.

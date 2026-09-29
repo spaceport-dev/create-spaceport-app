@@ -6,8 +6,12 @@ Bootstrap a new Spaceport project with AI-assisted development tooling.
 
 - A scaffolded Spaceport project tailored to your needs
 - Six Claude Code subagents that understand Spaceport's APIs, your database, and your dev server
-- Full framework documentation available locally for agent reference
+- Shared framework documentation fetched locally for agent reference
 - Three living documents: `CLAUDE.md` (AI guide), `README.md` (project overview), `PRODUCT.md` (product spec)
+
+## Framework reference
+
+Before bootstrapping, follow [documentation/README.md](documentation/README.md) to fetch the pinned reference. Python 3.9+ and curl are required for this step. The cache is ignored by Git and can be updated explicitly without duplicating documentation in this repository.
 
 ## Prerequisites
 
@@ -63,4 +67,4 @@ After bootstrap, this repo IS your project.
 
 ## Learn More
 
-- [Spaceport Documentation](https://spaceport.dev) (also available locally in `documentation/` after clone)
+- [Spaceport Documentation](https://frontier.spaceport.sh/docs/) — maintained in [spaceport-dev/documentation](https://github.com/spaceport-dev/documentation). Follow [the fetch instructions](documentation/README.md) for a local cache.

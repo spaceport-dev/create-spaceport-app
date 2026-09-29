@@ -50,3 +50,5 @@ Key agents:
 - **Spaceport Consultant** -- validates code against framework documentation
 - **CouchDB Probe** -- inspects live database state
 - **Spaceport Dev Probe** -- monitors dev server logs and tests routes
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.

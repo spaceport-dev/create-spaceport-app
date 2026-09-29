@@ -103,3 +103,5 @@ doc.save()
 - Missing `hud-core.js` -- server actions won't work
 - Forgetting `.save()` on documents
 - Using `${ _{ }}` outside of `.ghtml` templates
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.

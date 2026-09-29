@@ -254,3 +254,5 @@ When dispatched:
 - Migration scripts must be self-contained — they cannot reference project classes from `modules/`
 - Consult `documentation/documents-api.md` and `documentation/cargo-api.md` for details
 - After writing data-layer code, recommend dispatching the CouchDB Probe agent to verify
+
+Before reading framework APIs, follow `documentation/README.md` if `documentation/_index.md` is missing. Preserve the fetch instructions and ignore rules; contribute documentation changes upstream.
